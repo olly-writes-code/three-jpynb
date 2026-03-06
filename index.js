@@ -10,7 +10,7 @@ function render({ model, el }) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x222222);
-  const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+  const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 2000);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(width, height);
   el.appendChild(renderer.domElement);
@@ -57,9 +57,28 @@ function render({ model, el }) {
   const size = new THREE.Vector3();
   box.getSize(size);
   const maxDim = Math.max(size.x, size.y, size.z);
-  controls.target.copy(center);
-  camera.position.set(center.x + maxDim * 0.8, center.y + maxDim * 0.6, center.z + maxDim * 1.2);
+  const initialTarget = center.clone();
+  const initialPosition = new THREE.Vector3(center.x + maxDim * 0.8, center.y + maxDim * 0.6, center.z + maxDim * 1.2);
+  controls.target.copy(initialTarget);
+  camera.position.copy(initialPosition);
   controls.update();
+
+  // Reset camera button
+  const resetBtn = document.createElement("button");
+  resetBtn.textContent = "Reset Camera";
+  Object.assign(resetBtn.style, {
+    position: "absolute", top: "10px", right: "10px",
+    padding: "6px 12px", cursor: "pointer",
+    background: "#444", color: "#fff", border: "none", borderRadius: "4px",
+    fontSize: "13px",
+  });
+  resetBtn.addEventListener("click", () => {
+    controls.target.copy(initialTarget);
+    camera.position.copy(initialPosition);
+    controls.update();
+  });
+  el.style.position = "relative";
+  el.appendChild(resetBtn);
 
   // Highlight outline for selected cell
   let outlineGroup = null;
